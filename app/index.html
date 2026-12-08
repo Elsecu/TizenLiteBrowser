@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
+
     <meta charset="UTF-8">
 
     <meta name="viewport"
@@ -9,53 +11,141 @@
     <title>TizenLite Browser</title>
 
     <link rel="stylesheet" href="./style.css">
+
 </head>
 
 <body>
 
     <main id="launcher">
 
-        <header>
+        <!-- Encabezado principal. -->
+
+        <header class="header">
+
             <h1>TizenLite Browser</h1>
-            <span class="version">v0.1.0</span>
+
+            <span class="version">v0.2.0</span>
+
         </header>
 
-        <section class="panel">
+        <!-- Barra de direcciones. -->
 
-            <h2>Prueba de navegación</h2>
+        <section class="address-section">
 
-            <p>
-                Prototipo para Samsung Tizen 6.0.
-            </p>
+            <label for="address">
+                Dirección web
+            </label>
 
-            <button id="open-site" type="button">
-                Abrir example.com
-            </button>
+            <form id="address-form"
+                  class="address-form"
+                  novalidate>
 
-            <button id="check-video" type="button">
-                Comprobar compatibilidad de video
-            </button>
+                <input
+                    id="address"
+                    class="focusable"
+                    data-focus-id="address"
+                    type="url"
+                    inputmode="url"
+                    placeholder="Introduce una dirección web..."
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    maxlength="2048"
+                    readonly
+                >
+
+                <button
+                    id="open-button"
+                    class="focusable"
+                    data-focus-id="open"
+                    type="submit">
+
+                    Abrir
+
+                </button>
+
+            </form>
 
         </section>
 
-        <section class="panel">
+        <!-- Favoritos obtenidos desde bookmarks.json. -->
 
-            <h2>Diagnóstico</h2>
+        <section class="section">
 
-            <pre id="status"
-                 aria-live="polite">Inicializando...</pre>
+            <h2>Favoritos</h2>
+
+            <div id="bookmarks"
+                 class="bookmarks-grid">
+
+                <p class="empty-message">
+                    Cargando favoritos...
+                </p>
+
+            </div>
 
         </section>
+
+        <!-- Historial almacenado localmente. -->
+
+        <section class="section">
+
+            <div class="section-header">
+
+                <h2>Historial reciente</h2>
+
+                <button
+                    id="clear-history"
+                    class="focusable secondary-button"
+                    data-focus-id="clear-history"
+                    type="button"
+                    disabled>
+
+                    Limpiar historial
+
+                </button>
+
+            </div>
+
+            <div id="history"
+                 class="history-list">
+
+                <p class="empty-message">
+                    No hay páginas recientes.
+                </p>
+
+            </div>
+
+        </section>
+
+        <!-- Mensajes de estado y errores. -->
+
+        <p id="status"
+           class="status"
+           role="status"
+           aria-live="polite">
+
+            Inicializando navegador...
+
+        </p>
+
+        <!-- Ayuda del control remoto. -->
 
         <footer>
+
             Flechas: navegar |
             Enter: seleccionar |
             Return: regresar
+
         </footer>
 
     </main>
 
+    <!-- El orden de carga es importante. -->
+
+    <script src="./storage.js"></script>
+    <script src="./navigation.js"></script>
     <script src="./launcher.js"></script>
 
 </body>
+
 </html>

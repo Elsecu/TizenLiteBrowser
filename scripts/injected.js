@@ -2,191 +2,217 @@
 
     "use strict";
 
-    // Evitar una doble inicialización.
-    if (window.__tizenLiteInjectionTest) {
+    var LAUNCHER_URL =
+        "https://elsecu.github.io/TizenLiteBrowser/app/index.html";
+
+    var KEY_RETURN = 10009;
+    var KEY_ESCAPE = 27;
+
+    var returning = false;
+
+
+    // Evitar inicializaciones duplicadas.
+
+    if (window.__tizenLiteBrowserInitialized) {
         return;
     }
 
-    window.__tizenLiteInjectionTest = true;
+    window.__tizenLiteBrowserInitialized = true;
 
-    var TEST_URL =
-        "https://example.org/";
 
-    var LAUNCHER_URL =
-        "https://elsecu.github.io/TizenLiteBrowser/tests/injection.html";
+    // =========================
+    // DETECTAR NUESTRO LAUNCHER
+    // =========================
 
-    var panel = null;
-    var status = null;
+    function isLauncher() {
 
-    // Actualizar el mensaje de diagnóstico.
-    function setStatus(message) {
+        return (
 
-        if (status) {
-            status.textContent = message;
-        }
+            window.location.protocol === "https:" &&
 
-    }
+            window.location.hostname ===
+                "elsecu.github.io" &&
 
-    // Crear un panel ligero sobre la página.
-    function createPanel() {
+            window.location.pathname ===
+                "/TizenLiteBrowser/app/index.html"
 
-        panel = document.createElement("div");
-
-        panel.id = "tizenlite-injection-test";
-
-        panel.style.cssText =
-            "position:fixed;" +
-            "top:30px;" +
-            "left:30px;" +
-            "right:30px;" +
-            "padding:24px;" +
-            "background:#101318;" +
-            "color:#ffffff;" +
-            "border:4px solid #60a5fa;" +
-            "font-family:Arial,sans-serif;" +
-            "font-size:24px;" +
-            "z-index:2147483647;" +
-            "white-space:pre-wrap;";
-
-        status = document.createElement("div");
-
-        panel.appendChild(status);
-
-        document.body.appendChild(panel);
-
-        setStatus(
-            "TizenLite: INYECCION CORRECTA\n\n" +
-            "Dominio: " + window.location.hostname +
-            "\n\n" +
-            "Flechas: comprobar teclas\n" +
-            "Enter: abrir example.org\n" +
-            "Return: abrir launcher de prueba"
         );
 
     }
 
-    // Detectar las teclas del control remoto.
+
+    // =========================
+    // CORRECCIÓN DE RENDERIZADO
+    // =========================
+
+    function fixTestRendering() {
+
+        var host = window.location.hostname;
+
+        // Aplicar únicamente la corrección que
+        // validamos durante la etapa 1.
+
+        if (host !== "example.com" &&
+            host !== "example.org") {
+
+            return;
+        }
+
+        if (!document.body) {
+            return;
+        }
+
+        document.documentElement.style.setProperty(
+
+            "background-color",
+
+            "#ffffff",
+
+            "important"
+
+        );
+
+        document.body.style.setProperty(
+
+            "background-color",
+
+            "#ffffff",
+
+            "important"
+
+        );
+
+        var elements = document.querySelectorAll(
+
+            "h1, h2, p"
+
+        );
+
+        for (var i = 0; i < elements.length; i++) {
+
+            elements[i].style.setProperty(
+
+                "color",
+
+                "#000000",
+
+                "important"
+
+            );
+
+        }
+
+    }
+
+
+    // =========================
+    // REGRESAR AL LAUNCHER
+    // =========================
+
+    function returnToLauncher() {
+
+        if (returning) {
+            return;
+        }
+
+        returning = true;
+
+        try {
+
+            window.location.assign(LAUNCHER_URL);
+
+        } catch (error) {
+
+            returning = false;
+
+        }
+
+    }
+
+
+    // =========================
+    // CONTROL REMOTO
+    // =========================
+
     function handleKeyDown(event) {
 
         var code = event.keyCode;
 
-        switch (code) {
+        if (code !== KEY_RETURN &&
+            code !== KEY_ESCAPE) {
 
-            case 37:
-            case 38:
-            case 39:
-            case 40:
+            return;
+        }
 
-                event.preventDefault();
-                event.stopImmediatePropagation();
+        event.preventDefault();
 
-                setStatus(
-                    "INYECCION CORRECTA\n" +
-                    "Dominio: " +
-                    window.location.hostname +
-                    "\nUltima tecla: " + code +
-                    "\nEnter: navegar" +
-                    "\nReturn: regresar"
-                );
+        event.stopImmediatePropagation();
 
-                break;
+        if (!event.repeat) {
 
-            case 13:
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                if (!event.repeat) {
-                    window.location.assign(TEST_URL);
-                }
-
-                break;
-
-            case 10009:
-            case 27:
-
-                event.preventDefault();
-                event.stopImmediatePropagation();
-
-                if (!event.repeat) {
-                    window.location.assign(
-                        LAUNCHER_URL
-                    );
-                }
-
-                break;
+            returnToLauncher();
 
         }
 
     }
 
-// Prueba temporal de renderizado.
-// Aplicar únicamente a los dominios de prueba.
-function testRendering() {
 
-    var host = window.location.hostname;
+    // =========================
+    // INICIALIZACIÓN
+    // =========================
 
-    if (host !== "example.com" &&
-        host !== "example.org") {
+    // No interferir con el teclado, los botones
+    // ni el foco de nuestro propio launcher.
+
+    if (isLauncher()) {
         return;
     }
 
-    document.documentElement.style.setProperty(
-        "background-color",
-        "#ffffff",
-        "important"
-    );
-
-    document.body.style.setProperty(
-        "background-color",
-        "#ffffff",
-        "important"
-    );
-
-    var elements = document.querySelectorAll(
-        "h1, h2, p"
-    );
-
-    for (var i = 0; i < elements.length; i++) {
-
-        elements[i].style.setProperty(
-            "color",
-            "#000000",
-            "important"
-        );
-
-    }
-
-}
-
-    // Inicializar cuando exista el body.
-    function init() {
-
-    // Comprobar si el problema es de colores.
-    testRendering();
-
-    createPanel();
+    // Capturar Return en páginas externas.
 
     document.addEventListener(
+
         "keydown",
+
         handleKeyDown,
+
         true
+
     );
 
-}
+    // Aplicar corrección visual cuando exista el DOM.
 
     if (document.body) {
 
-        init();
+        fixTestRendering();
 
     } else {
 
         document.addEventListener(
+
             "DOMContentLoaded",
-            init,
+
+            fixTestRendering,
+
             { once: true }
+
         );
 
     }
+
+    // Recuperar el estado si el navegador restaura
+    // una página externa desde su caché.
+
+    window.addEventListener(
+
+        "pageshow",
+
+        function () {
+
+            returning = false;
+
+        }
+
+    );
 
 }());

@@ -1,10 +1,10 @@
 {
   "name": "tizenlite-browser",
-  "version": "0.1.2",
-  "description": "Prueba experimental de inyeccion JavaScript",
+  "version": "0.2.0",
+  "description": "Navegador ligero para Samsung TV mediante TizenBrew",
   "packageType": "mods",
-  "appName": "TizenLite Injection Test",
-  "websiteURL": "https://example.com/",
+  "appName": "TizenLite Browser",
+  "websiteURL": "https://elsecu.github.io/TizenLiteBrowser/app/index.html",
   "main": "scripts/injected.js",
   "keys": []
 }

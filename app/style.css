@@ -1,4 +1,6 @@
-/* Configuración general de la interfaz. */
+/* =========================
+   CONFIGURACIÓN GENERAL
+   ========================= */
 
 * {
     box-sizing: border-box;
@@ -9,106 +11,291 @@ body {
     margin: 0;
     padding: 0;
     min-height: 100%;
-    background: #101318;
-    color: #f4f4f5;
-    font-family: Arial, sans-serif;
-    font-size: 24px;
-}
 
-/* Área segura para pantallas de televisión. */
+    background-color: #101318;
+    color: #f4f4f5;
+
+    font-family: Arial, sans-serif;
+    font-size: 22px;
+}
 
 #launcher {
-    max-width: 1400px;
+    width: 100%;
+    max-width: 1600px;
     margin: 0 auto;
-    padding: 48px 64px;
+    padding: 40px 56px;
 }
 
-/* Encabezado. */
 
-header {
+/* =========================
+   ENCABEZADO
+   ========================= */
+
+.header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 24px;
+
+    padding-bottom: 22px;
+
     border-bottom: 2px solid #343943;
 }
 
 h1 {
     margin: 0;
-    font-size: 42px;
+    font-size: 38px;
+    color: #ffffff;
 }
 
 h2 {
-    margin: 0 0 20px;
-    font-size: 28px;
+    margin: 0;
+    font-size: 25px;
+    color: #dce1e8;
 }
 
 .version {
+    font-size: 18px;
     color: #b8bec8;
-    font-size: 20px;
 }
 
-/* Contenedores de navegación y diagnóstico. */
 
-.panel {
+/* =========================
+   BARRA DE DIRECCIONES
+   ========================= */
+
+.address-section {
     margin-top: 28px;
-    padding: 28px;
-    background: #191e25;
-    border: 1px solid #343943;
-    border-radius: 8px;
 }
 
-p {
-    color: #c4cbd6;
-}
-
-/* Botones grandes para navegación con D-pad. */
-
-button {
+.address-section label {
     display: block;
-    width: 100%;
-    min-height: 76px;
-    margin-top: 18px;
-    padding: 18px 24px;
+    margin-bottom: 12px;
 
-    background: #252b34;
+    color: #c4cbd6;
+    font-size: 19px;
+}
+
+.address-form {
+    display: flex;
+    align-items: stretch;
+}
+
+#address {
+    flex: 1;
+    min-width: 0;
+    min-height: 68px;
+
+    padding: 14px 20px;
+
+    background-color: #20252d;
     color: #ffffff;
 
-    border: 4px solid transparent;
+    border: 3px solid #424955;
     border-radius: 6px;
 
     font-family: inherit;
-    font-size: 26px;
-    text-align: left;
+    font-size: 23px;
+}
+
+#address::placeholder {
+    color: #aeb6c3;
+    opacity: 1;
+}
+
+#open-button {
+    min-width: 145px;
+    margin-left: 16px;
+}
+
+
+/* =========================
+   BOTONES
+   ========================= */
+
+button {
+    min-height: 58px;
+    padding: 12px 20px;
+
+    background-color: #252b34;
+    color: #ffffff;
+
+    border: 3px solid transparent;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 22px;
+
     cursor: pointer;
 }
 
-/* El elemento enfocado siempre debe ser visible. */
+button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
 
-button:focus {
-    background: #24374d;
+.secondary-button {
+    min-height: 44px;
+    padding: 8px 16px;
+
+    font-size: 18px;
+}
+
+
+/* =========================
+   FOCO DEL CONTROL REMOTO
+   ========================= */
+
+.focusable:focus {
+    background-color: #24374d;
     border-color: #60a5fa;
     outline: none;
 }
 
-/* Información de diagnóstico. */
+#address.editing {
+    border-color: #34d399;
+    background-color: #182b27;
+}
 
-#status {
-    margin: 0;
+
+/* =========================
+   SECCIONES
+   ========================= */
+
+.section {
+    margin-top: 32px;
+}
+
+.section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    margin-bottom: 14px;
+}
+
+
+/* =========================
+   FAVORITOS
+   ========================= */
+
+.bookmarks-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    grid-gap: 14px;
+
+    margin-top: 16px;
+}
+
+.bookmark-button {
+    display: block;
+    width: 100%;
+    min-height: 94px;
+
+    padding: 16px 20px;
+
+    text-align: left;
+
+    background-color: #20252d;
+    border-color: #343943;
+}
+
+.bookmark-name {
+    display: block;
+
+    color: #ffffff;
+    font-size: 24px;
+    font-weight: bold;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.bookmark-url {
+    display: block;
+
+    margin-top: 7px;
+
+    color: #b8bec8;
+    font-size: 18px;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+
+/* =========================
+   HISTORIAL
+   ========================= */
+
+.history-list {
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.history-button {
+    display: block;
+
+    width: 100%;
+    min-height: 58px;
+
+    margin-bottom: 9px;
+    padding: 12px 18px;
+
+    text-align: left;
+
+    background-color: #20252d;
+    border-color: #343943;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.empty-message {
+    margin: 10px 0;
+
+    color: #aeb6c3;
+    font-size: 19px;
+}
+
+
+/* =========================
+   ESTADO Y PIE DE PÁGINA
+   ========================= */
+
+.status {
+    min-height: 28px;
+    margin: 24px 0 12px;
+
     color: #b8d6f5;
-    font-family: monospace;
-    font-size: 20px;
-    white-space: pre-wrap;
+    font-size: 18px;
+
     overflow-wrap: break-word;
 }
 
-footer {
-    margin-top: 32px;
-    color: #b8bec8;
-    font-size: 20px;
+.status.error {
+    color: #fca5a5;
 }
 
-/* Adaptación para ventanas de escritorio pequeñas. */
+footer {
+    padding-top: 18px;
+
+    border-top: 1px solid #343943;
+
+    color: #b8bec8;
+    font-size: 17px;
+}
+
+
+/* =========================
+   VENTANAS PEQUEÑAS
+   ========================= */
 
 @media (max-width: 800px) {
 
@@ -120,14 +307,37 @@ footer {
         font-size: 28px;
     }
 
-    button {
-        font-size: 20px;
-        min-height: 60px;
+    h2 {
+        font-size: 21px;
     }
 
-    #status,
-    footer {
-        font-size: 16px;
+    #address,
+    button {
+        font-size: 18px;
+    }
+
+    #open-button {
+        min-width: 90px;
+    }
+
+    .bookmark-name {
+        font-size: 20px;
+    }
+
+    .bookmark-url {
+        font-size: 15px;
+    }
+
+}
+
+@media (max-width: 500px) {
+
+    .bookmarks-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #launcher {
+        padding: 16px;
     }
 
 }
