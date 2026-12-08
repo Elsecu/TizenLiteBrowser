@@ -120,18 +120,60 @@
 
     }
 
-    // Inicializar cuando exista el body.
-    function init() {
+// Prueba temporal de renderizado.
+// Aplicar únicamente a los dominios de prueba.
+function testRendering() {
 
-        createPanel();
+    var host = window.location.hostname;
 
-        document.addEventListener(
-            "keydown",
-            handleKeyDown,
-            true
+    if (host !== "example.com" &&
+        host !== "example.org") {
+        return;
+    }
+
+    document.documentElement.style.setProperty(
+        "background-color",
+        "#ffffff",
+        "important"
+    );
+
+    document.body.style.setProperty(
+        "background-color",
+        "#ffffff",
+        "important"
+    );
+
+    var elements = document.querySelectorAll(
+        "h1, h2, p"
+    );
+
+    for (var i = 0; i < elements.length; i++) {
+
+        elements[i].style.setProperty(
+            "color",
+            "#000000",
+            "important"
         );
 
     }
+
+}
+
+    // Inicializar cuando exista el body.
+    function init() {
+
+    // Comprobar si el problema es de colores.
+    testRendering();
+
+    createPanel();
+
+    document.addEventListener(
+        "keydown",
+        handleKeyDown,
+        true
+    );
+
+}
 
     if (document.body) {
 

@@ -1,6 +1,6 @@
 {
   "name": "tizenlite-browser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Prueba experimental de inyeccion JavaScript",
   "packageType": "mods",
   "appName": "TizenLite Injection Test",
