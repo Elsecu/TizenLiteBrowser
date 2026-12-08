@@ -1,0 +1,133 @@
+/* Configuración general de la interfaz. */
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #101318;
+    color: #f4f4f5;
+    font-family: Arial, sans-serif;
+    font-size: 24px;
+}
+
+/* Área segura para pantallas de televisión. */
+
+#launcher {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 48px 64px;
+}
+
+/* Encabezado. */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 24px;
+    border-bottom: 2px solid #343943;
+}
+
+h1 {
+    margin: 0;
+    font-size: 42px;
+}
+
+h2 {
+    margin: 0 0 20px;
+    font-size: 28px;
+}
+
+.version {
+    color: #b8bec8;
+    font-size: 20px;
+}
+
+/* Contenedores de navegación y diagnóstico. */
+
+.panel {
+    margin-top: 28px;
+    padding: 28px;
+    background: #191e25;
+    border: 1px solid #343943;
+    border-radius: 8px;
+}
+
+p {
+    color: #c4cbd6;
+}
+
+/* Botones grandes para navegación con D-pad. */
+
+button {
+    display: block;
+    width: 100%;
+    min-height: 76px;
+    margin-top: 18px;
+    padding: 18px 24px;
+
+    background: #252b34;
+    color: #ffffff;
+
+    border: 4px solid transparent;
+    border-radius: 6px;
+
+    font-family: inherit;
+    font-size: 26px;
+    text-align: left;
+    cursor: pointer;
+}
+
+/* El elemento enfocado siempre debe ser visible. */
+
+button:focus {
+    background: #24374d;
+    border-color: #60a5fa;
+    outline: none;
+}
+
+/* Información de diagnóstico. */
+
+#status {
+    margin: 0;
+    color: #b8d6f5;
+    font-family: monospace;
+    font-size: 20px;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+}
+
+footer {
+    margin-top: 32px;
+    color: #b8bec8;
+    font-size: 20px;
+}
+
+/* Adaptación para ventanas de escritorio pequeñas. */
+
+@media (max-width: 800px) {
+
+    #launcher {
+        padding: 24px;
+    }
+
+    h1 {
+        font-size: 28px;
+    }
+
+    button {
+        font-size: 20px;
+        min-height: 60px;
+    }
+
+    #status,
+    footer {
+        font-size: 16px;
+    }
+
+}

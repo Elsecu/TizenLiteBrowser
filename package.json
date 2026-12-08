@@ -1,0 +1,9 @@
+{
+  "name": "tizenlite-browser",
+  "version": "0.1.0",
+  "description": "Navegador ligero para Samsung TV mediante TizenBrew",
+  "packageType": "app",
+  "appName": "TizenLite Browser",
+  "appPath": "app/index.html",
+  "keys": []
+}

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>TizenLite Browser</title>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+
+    <main id="launcher">
+
+        <header>
+            <h1>TizenLite Browser</h1>
+            <span class="version">v0.1.0</span>
+        </header>
+
+        <section class="panel">
+
+            <h2>Prueba de navegación</h2>
+
+            <p>
+                Prototipo para Samsung Tizen 6.0.
+            </p>
+
+            <button id="open-site" type="button">
+                Abrir example.com
+            </button>
+
+            <button id="check-video" type="button">
+                Comprobar compatibilidad de video
+            </button>
+
+        </section>
+
+        <section class="panel">
+
+            <h2>Diagnóstico</h2>
+
+            <pre id="status"
+                 aria-live="polite">Inicializando...</pre>
+
+        </section>
+
+        <footer>
+            Flechas: navegar |
+            Enter: seleccionar |
+            Return: regresar
+        </footer>
+
+    </main>
+
+    <script src="./launcher.js"></script>
+
+</body>
+</html>
