@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TizenLite Injection Test</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            padding: 50px;
+            background: #101318;
+            color: #ffffff;
+            font-family: Arial, sans-serif;
+            font-size: 26px;
+        }
+
+        button {
+            padding: 25px;
+            width: 100%;
+            background: #24374d;
+            color: #ffffff;
+            border: 4px solid #60a5fa;
+            font-size: 26px;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>TizenLite Browser</h1>
+
+    <h2>Retorno correcto al launcher de prueba</h2>
+
+    <p id="status">
+        Launcher cargado correctamente.
+    </p>
+
+    <button id="open" type="button">
+        Volver a example.com
+    </button>
+
+    <script>
+
+        var button = document.getElementById("open");
+
+        button.addEventListener("click", function () {
+
+            window.location.assign(
+                "https://example.com/"
+            );
+
+        });
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+
+                if (event.keyCode === 13) {
+
+                    event.preventDefault();
+
+                    if (!event.repeat) {
+                        button.click();
+                    }
+
+                }
+
+            }
+        );
+
+        button.focus();
+
+    </script>
+
+</body>
+
+</html>
