@@ -6,103 +6,85 @@
     // CONFIGURACIÓN
     // ==========================================
 
-    var LAUNCHER_URL =
+    var HOME =
         "https://elsecu.github.io/TizenLiteBrowser/app/index.html";
-
-    var KEY = {
-        LEFT: 37,
-        UP: 38,
-        RIGHT: 39,
-        DOWN: 40,
-        ENTER: 13,
-        RETURN: 10009,
-        ESCAPE: 27
-    };
-
-    // Elementos interactivos admitidos.
 
     var SELECTOR =
         "a[href],button,input,select,textarea," +
+        "summary,[onclick],[tabindex]," +
         "[role='button'],[role='link']," +
-        "[tabindex],[contenteditable='true']";
+        "[role='menuitem'],[role='tab']," +
+        "[role='option'],[role='checkbox']," +
+        "[role='switch'],[role='combobox']," +
+        "[contenteditable='true']";
 
-    // Limitar el trabajo por pulsación.
-
-    var MAX_CANDIDATES = 300;
     var MAX_SCAN = 1000;
+    var MAX_CANDIDATES = 180;
+
     var SCROLL_STEP = 220;
+    var MOVE_DELAY = 100;
+    var RETURN_DELAY = 350;
 
     var selected = null;
-    var previousOutline = "";
-    var previousPriority = "";
-    var returning = false;
+
+    var oldOutline = "";
+    var oldPriority = "";
+
     var lastMove = 0;
+    var backTimer = null;
+    var returning = false;
 
 
     // ==========================================
     // EVITAR INYECCIONES DUPLICADAS
     // ==========================================
 
-    if (window.__tizenLiteBrowserInitialized) {
+    if (window.__tizenLiteBrowserInitialized ||
+        window.top !== window.self ||
+        location.href.split(/[?#]/)[0] === HOME) {
+
         return;
+
     }
 
     window.__tizenLiteBrowserInitialized = true;
 
-    // Trabajar únicamente en el documento principal.
-
-    if (window.top !== window.self) {
-        return;
-    }
-
-    // No interferir con nuestro launcher.
-
-    if (window.location.href.split(/[?#]/)[0] ===
-        LAUNCHER_URL) {
-
-        return;
-    }
-
 
     // ==========================================
-    // CORRECCIÓN VISUAL DE DOMINIOS DE PRUEBA
+    // CORRECCIÓN VISUAL DE SITIOS DE PRUEBA
     // ==========================================
 
-    function fixTestRendering() {
+    function fixRendering() {
 
-        var host = window.location.hostname;
-
-        if (host !== "example.com" &&
-            host !== "example.org") {
+        if (!/^example\.(com|org)$/.test(
+            location.hostname
+        ) || !document.body) {
 
             return;
-        }
 
-        if (!document.body) {
-            return;
         }
 
         document.documentElement.style.setProperty(
             "background-color",
-            "#ffffff",
+            "#fff",
             "important"
         );
 
         document.body.style.setProperty(
             "background-color",
-            "#ffffff",
+            "#fff",
             "important"
         );
 
-        var elements = document.querySelectorAll(
+        var nodes = document.querySelectorAll(
             "h1,h2,p"
         );
 
-        for (var i = 0; i < elements.length; i++) {
+        for (var i = 0; i < nodes.length; i++) {
 
-            elements[i].style.setProperty(
+            nodes[i].style.setProperty(
                 "color",
-                "#000000",
+                "#000",
                 "important"
             );
 
@@ -112,10 +94,10 @@
 
 
     // ==========================================
-    // VALIDACIÓN DE ELEMENTOS
+    // DETECTAR CAMPOS EDITABLES
     // ==========================================
 
-    function isEditable(element) {
+    function editable(element) {
 
         if (!element) {
             return false;
@@ -131,134 +113,93 @@
             tag === "SELECT") {
 
             return true;
+
         }
 
-        if (tag !== "INPUT") {
-            return false;
-        }
-
-        var type = element.type;
-
-        return !/^(button|submit|reset|checkbox|radio|image|range|file|color|hidden)$/i.test(
-            type
-        );
-
-    }
-
-
-    function isVisible(element) {
-
-        if (!element ||
-            !element.isConnected ||
-            element.disabled ||
-            element.hidden ||
-            element.getAttribute("aria-disabled") === "true" ||
-            element.closest("[aria-hidden='true']")) {
-
-            return false;
-        }
-
-        if (element.getAttribute("tabindex") === "-1" &&
-            !element.matches(
-                "a[href],button,input,select,textarea,[role='button'],[role='link']"
-            )) {
-
-            return false;
-        }
-
-        var rect = element.getBoundingClientRect();
-
-        if (rect.width < 4 ||
-            rect.height < 4) {
-
-            return false;
-        }
-
-        var style = window.getComputedStyle(element);
-
-        return (
-
-            style.display !== "none" &&
-
-            style.visibility !== "hidden" &&
-
-            style.visibility !== "collapse" &&
-
-            style.pointerEvents !== "none" &&
-
-            style.opacity !== "0"
-
-        );
+        return tag === "INPUT" &&
+            !/^(button|submit|reset|checkbox|radio|image|range|file|color|hidden)$/i.test(
+                element.type
+            );
 
     }
 
 
     // ==========================================
-    // CANDIDATOS DE NAVEGACIÓN
+    // VALIDACIÓN DE CANDIDATOS
     // ==========================================
 
-    function getCandidates() {
+    function eligible(element) {
 
-        var nodes = document.querySelectorAll(
-            SELECTOR
+        return element &&
+            element.isConnected &&
+            !element.matches(":disabled") &&
+            !element.hidden &&
+            !element.closest(
+                "[aria-hidden='true']," +
+                "[aria-disabled='true'],[inert]"
+            );
+
+    }
+
+
+    // ==========================================
+    // COMPROBAR VISIBILIDAD REAL
+    // ==========================================
+
+    function exposed(element, rect) {
+
+        var left = Math.max(0, rect.left);
+        var right = Math.min(
+            innerWidth,
+            rect.right
         );
 
-        var result = [];
+        var top = Math.max(0, rect.top);
+        var bottom = Math.min(
+            innerHeight,
+            rect.bottom
+        );
 
-        var width = window.innerWidth;
-        var height = window.innerHeight;
+        if (right <= left ||
+            bottom <= top) {
 
-        for (var i = 0;
-             i < nodes.length &&
-             i < MAX_SCAN &&
-             result.length < MAX_CANDIDATES;
-             i++) {
+            return false;
 
-            var element = nodes[i];
+        }
 
-            if (!isVisible(element)) {
-                continue;
+        // Comprobar tres puntos del área visible.
+        // Permite seleccionar elementos parcialmente
+        // cubiertos cuando aún son accesibles.
+
+        var y = (top + bottom) / 2;
+
+        for (var i = 1; i <= 3; i++) {
+
+            var x = left +
+                (right - left) * i / 4;
+
+            var hit = document.elementFromPoint(
+                x,
+                y
+            );
+
+            if (hit &&
+                (hit === element ||
+                 element.contains(hit))) {
+
+                return true;
+
             }
 
-            var rect =
-                element.getBoundingClientRect();
-
-            // Considerar únicamente elementos
-            // próximos al área visible.
-
-            if (rect.bottom < -height ||
-                rect.top > height * 2 ||
-                rect.right < -width ||
-                rect.left > width * 2) {
-
-                continue;
-            }
-
-            result.push({
-
-                element: element,
-
-                x: rect.left + rect.width / 2,
-
-                y: rect.top + rect.height / 2,
-
-                visible:
-                    rect.bottom > 0 &&
-                    rect.right > 0 &&
-                    rect.top < height &&
-                    rect.left < width
-
-            });
-
         }
 
-        return result;
+        return false;
 
     }
 
 
     // ==========================================
-    // INDICADOR VISUAL DE SELECCIÓN
+    // RESTAURAR SELECCIÓN ANTERIOR
     // ==========================================
 
     function clearSelection() {
@@ -267,14 +208,12 @@
             return;
         }
 
-        // Restaurar el estilo original del sitio.
-
-        if (previousOutline) {
+        if (oldOutline) {
 
             selected.style.setProperty(
                 "outline",
-                previousOutline,
-                previousPriority
+                oldOutline,
+                oldPriority
             );
 
         } else {
@@ -286,30 +225,26 @@
         }
 
         selected = null;
-        previousOutline = "";
-        previousPriority = "";
 
     }
 
 
+    // ==========================================
+    // SELECCIONAR ELEMENTO
+    // ==========================================
+
     function selectElement(element) {
-
-        if (!element ||
-            !element.isConnected) {
-
-            return;
-        }
 
         clearSelection();
 
         selected = element;
 
-        previousOutline =
+        oldOutline =
             element.style.getPropertyValue(
                 "outline"
             );
 
-        previousPriority =
+        oldPriority =
             element.style.getPropertyPriority(
                 "outline"
             );
@@ -319,9 +254,6 @@
             "4px solid #60a5fa",
             "important"
         );
-
-        // No enfocar automáticamente campos de texto.
-        // Así evitamos abrir el teclado al recorrerlos.
 
         element.scrollIntoView({
 
@@ -335,177 +267,13 @@
 
 
     // ==========================================
-    // NAVEGACIÓN ESPACIAL
+    // DESPLAZAMIENTO
     // ==========================================
 
-    function moveSelection(code) {
+    function scrollPage(dx, dy) {
 
-        var candidates = getCandidates();
-
-        if (!selected ||
-            !isVisible(selected)) {
-
-            clearSelection();
-
-            // Elegir el primer elemento visible.
-
-            for (var j = 0;
-                 j < candidates.length;
-                 j++) {
-
-                if (candidates[j].visible) {
-
-                    selectElement(
-                        candidates[j].element
-                    );
-
-                    return;
-                }
-
-            }
-
-            scrollPage(code);
-
-            return;
-        }
-
-        var rect =
-            selected.getBoundingClientRect();
-
-        var x = rect.left + rect.width / 2;
-        var y = rect.top + rect.height / 2;
-
-        var best = null;
-        var bestScore = Infinity;
-
-        for (var i = 0;
-             i < candidates.length;
-             i++) {
-
-            var item = candidates[i];
-
-            if (item.element === selected) {
-                continue;
-            }
-
-            var dx = item.x - x;
-            var dy = item.y - y;
-
-            var primary;
-            var secondary;
-
-            switch (code) {
-
-                case KEY.LEFT:
-
-                    primary = -dx;
-                    secondary = Math.abs(dy);
-
-                    break;
-
-                case KEY.RIGHT:
-
-                    primary = dx;
-                    secondary = Math.abs(dy);
-
-                    break;
-
-                case KEY.UP:
-
-                    primary = -dy;
-                    secondary = Math.abs(dx);
-
-                    break;
-
-                case KEY.DOWN:
-
-                    primary = dy;
-                    secondary = Math.abs(dx);
-
-                    break;
-
-                default:
-
-                    continue;
-
-            }
-
-            // Descartar elementos en la
-            // dirección contraria.
-
-            if (primary <= 5) {
-                continue;
-            }
-
-            // Favorecer candidatos alineados.
-
-            var score =
-                primary + secondary * 3;
-
-            // Preferir candidatos visibles.
-
-            if (!item.visible) {
-
-                score += 100;
-
-            }
-
-            if (score < bestScore) {
-
-                bestScore = score;
-                best = item.element;
-
-            }
-
-        }
-
-        if (best) {
-
-            selectElement(best);
-
-        } else {
-
-            scrollPage(code);
-
-        }
-
-    }
-
-
-    // ==========================================
-    // DESPLAZAMIENTO DE PÁGINA
-    // ==========================================
-
-    function scrollPage(code) {
-
-        var dx = 0;
-        var dy = 0;
-
-        switch (code) {
-
-            case KEY.LEFT:
-
-                dx = -SCROLL_STEP;
-                break;
-
-            case KEY.RIGHT:
-
-                dx = SCROLL_STEP;
-                break;
-
-            case KEY.UP:
-
-                dy = -SCROLL_STEP;
-                break;
-
-            case KEY.DOWN:
-
-                dy = SCROLL_STEP;
-                break;
-
-        }
-
-        // Buscar primero un contenedor desplazable.
+        dx *= SCROLL_STEP;
+        dy *= SCROLL_STEP;
 
         var parent = selected ?
             selected.parentElement : null;
@@ -514,45 +282,41 @@
                parent !== document.body &&
                parent !== document.documentElement) {
 
-            var style =
-                window.getComputedStyle(parent);
+            var style = getComputedStyle(parent);
 
-            var vertical =
-                dy !== 0 &&
-                /auto|scroll/.test(style.overflowY) &&
-                parent.scrollHeight >
-                parent.clientHeight;
+            var x = parent.scrollLeft;
+            var y = parent.scrollTop;
 
-            var horizontal =
-                dx !== 0 &&
-                /auto|scroll/.test(style.overflowX) &&
-                parent.scrollWidth >
-                parent.clientWidth;
-
-            if (vertical || horizontal) {
-
-                var oldX = parent.scrollLeft;
-                var oldY = parent.scrollTop;
+            if (dx &&
+                /auto|scroll/.test(
+                    style.overflowX
+                )) {
 
                 parent.scrollLeft += dx;
+
+            }
+
+            if (dy &&
+                /auto|scroll/.test(
+                    style.overflowY
+                )) {
+
                 parent.scrollTop += dy;
 
-                if (oldX !== parent.scrollLeft ||
-                    oldY !== parent.scrollTop) {
+            }
 
-                    clearSelection();
+            if (x !== parent.scrollLeft ||
+                y !== parent.scrollTop) {
 
-                    return;
-                }
+                clearSelection();
+
+                return;
 
             }
 
             parent = parent.parentElement;
 
         }
-
-        // Si no existe un contenedor adecuado,
-        // desplazar el documento principal.
 
         window.scrollBy(dx, dy);
 
@@ -562,31 +326,187 @@
 
 
     // ==========================================
-    // ACTIVAR ELEMENTOS
+    // NAVEGACIÓN ESPACIAL OPTIMIZADA
     // ==========================================
 
-    function activateSelection() {
+    function move(code) {
 
-        if (!selected ||
-            !isVisible(selected)) {
+        // Convertir la tecla en una dirección.
 
-            moveSelection(KEY.DOWN);
+        var dx = code === 37 ? -1 :
+                 code === 39 ? 1 : 0;
 
-            return;
+        var dy = code === 38 ? -1 :
+                 code === 40 ? 1 : 0;
+
+        var origin = null;
+
+        if (eligible(selected)) {
+
+            origin =
+                selected.getBoundingClientRect();
+
+            if (!exposed(selected, origin)) {
+
+                clearSelection();
+
+                origin = null;
+
+            }
+
+        } else {
+
+            clearSelection();
+
         }
 
-        if (isEditable(selected)) {
+        var ox = origin ?
+            origin.left + origin.width / 2 : 0;
 
-            // Intentar activar el teclado nativo.
+        var oy = origin ?
+            origin.top + origin.height / 2 : 0;
+
+        var nodes = document.querySelectorAll(
+            SELECTOR
+        );
+
+        var best = null;
+        var bestScore = Infinity;
+
+        var count = 0;
+
+        // Recorrer candidatos sin almacenar
+        // un arreglo permanente de elementos.
+
+        for (var i = 0;
+             i < nodes.length &&
+             i < MAX_SCAN &&
+             count < MAX_CANDIDATES;
+             i++) {
+
+            var element = nodes[i];
+
+            if (element === selected ||
+                !eligible(element)) {
+
+                continue;
+
+            }
+
+            var rect =
+                element.getBoundingClientRect();
+
+            // Descartar primero por geometría.
+            // Evitar consultas de estilo innecesarias.
+
+            if (rect.width < 4 ||
+                rect.height < 4 ||
+                rect.right <= 0 ||
+                rect.bottom <= 0 ||
+                rect.left >= innerWidth ||
+                rect.top >= innerHeight) {
+
+                continue;
+
+            }
+
+            count++;
+
+            var x =
+                rect.left + rect.width / 2 - ox;
+
+            var y =
+                rect.top + rect.height / 2 - oy;
+
+            var score;
+
+            if (origin) {
+
+                var primary = x * dx + y * dy;
+
+                if (primary <= 5) {
+                    continue;
+                }
+
+                var secondary = Math.abs(
+                    x * dy - y * dx
+                );
+
+                score =
+                    primary + secondary * 3;
+
+            } else {
+
+                // Primer elemento cercano
+                // a la esquina superior izquierda.
+
+                score = rect.top * 2 +
+                    rect.left;
+
+            }
+
+            // Si no mejora al mejor candidato,
+            // no necesitamos consultar sus estilos.
+
+            if (score >= bestScore) {
+                continue;
+            }
+
+            var style = getComputedStyle(element);
+
+            if (style.visibility !== "visible" ||
+                style.pointerEvents === "none" ||
+                style.opacity === "0") {
+
+                continue;
+
+            }
+
+            if (!exposed(element, rect)) {
+                continue;
+            }
+
+            best = element;
+            bestScore = score;
+
+        }
+
+        if (best) {
+
+            selectElement(best);
+
+        } else {
+
+            scrollPage(dx, dy);
+
+        }
+
+    }
+
+
+    // ==========================================
+    // ACTIVAR ELEMENTO
+    // ==========================================
+
+    function activate() {
+
+        if (!eligible(selected) ||
+            !exposed(
+                selected,
+                selected.getBoundingClientRect()
+            )) {
+
+            move(40);
+
+            return;
+
+        }
+
+        if (editable(selected)) {
 
             selected.focus();
 
-            selected.click();
-
-            return;
         }
-
-        // Ejecutar la acción HTML correspondiente.
 
         if (typeof selected.click === "function") {
 
@@ -598,10 +518,29 @@
 
 
     // ==========================================
-    // REGRESAR AL LAUNCHER
+    // CANCELAR RETROCESO PENDIENTE
     // ==========================================
 
-    function returnToLauncher() {
+    function cancelBack() {
+
+        if (backTimer !== null) {
+
+            clearTimeout(backTimer);
+
+            backTimer = null;
+
+        }
+
+    }
+
+
+    // ==========================================
+    // REGRESAR DIRECTAMENTE AL LAUNCHER
+    // ==========================================
+
+    function goHome() {
+
+        cancelBack();
 
         if (returning) {
             return;
@@ -613,9 +552,7 @@
 
         try {
 
-            window.location.assign(
-                LAUNCHER_URL
-            );
+            location.assign(HOME);
 
         } catch (error) {
 
@@ -627,88 +564,128 @@
 
 
     // ==========================================
-    // CONTROL REMOTO
+    // RETURN SIMPLE Y DOBLE
     // ==========================================
 
-    function handleKeyDown(event) {
-
-        var code = event.keyCode;
+    function handleReturn() {
 
         var active = document.activeElement;
 
-        // Return conserva su función de recuperación.
+        if (editable(active)) {
 
-        if (code === KEY.RETURN ||
-            code === KEY.ESCAPE) {
+            cancelBack();
 
-            event.preventDefault();
-            event.stopImmediatePropagation();
-
-            if (event.repeat) {
-                return;
-            }
-
-            // Si estamos editando texto,
-            // intentar cerrar primero la edición.
-
-            if (isEditable(active)) {
-
-                active.blur();
-
-                return;
-            }
-
-            returnToLauncher();
+            active.blur();
 
             return;
+
         }
 
-        // No interceptar teclas mientras se
-        // introduce texto o se utiliza el teclado.
+        // Segunda pulsación:
+        // cancelar retroceso y abrir launcher.
 
-        if (isEditable(active) ||
+        if (backTimer !== null) {
+
+            goHome();
+
+            return;
+
+        }
+
+        // Primera pulsación:
+        // esperar para detectar una segunda.
+
+        backTimer = setTimeout(function () {
+
+            backTimer = null;
+
+            clearSelection();
+
+            if (history.length <= 1) {
+
+                goHome();
+
+                return;
+
+            }
+
+            try {
+
+                history.back();
+
+            } catch (error) {
+
+                goHome();
+
+            }
+
+        }, RETURN_DELAY);
+
+    }
+
+
+    // ==========================================
+    // EVENTOS DEL CONTROL REMOTO
+    // ==========================================
+
+    function onKey(event) {
+
+        var code = event.keyCode;
+
+        if (code === 10009 || code === 27) {
+
+            event.preventDefault();
+
+            event.stopImmediatePropagation();
+
+            if (!event.repeat) {
+
+                handleReturn();
+
+            }
+
+            return;
+
+        }
+
+        if (editable(document.activeElement) ||
             event.isComposing) {
 
             return;
+
         }
 
-        switch (code) {
+        if (code >= 37 && code <= 40) {
 
-            case KEY.LEFT:
-            case KEY.RIGHT:
-            case KEY.UP:
-            case KEY.DOWN:
+            event.preventDefault();
 
-                event.preventDefault();
-                event.stopImmediatePropagation();
+            event.stopImmediatePropagation();
 
-                // Limitar repeticiones excesivas
-                // al mantener presionada una flecha.
+            cancelBack();
 
-                var now = Date.now();
+            var now = Date.now();
 
-                if (now - lastMove < 100) {
-                    return;
-                }
+            if (now - lastMove < MOVE_DELAY) {
+                return;
+            }
 
-                lastMove = now;
+            lastMove = now;
 
-                moveSelection(code);
+            move(code);
 
-                break;
+        } else if (code === 13) {
 
-            case KEY.ENTER:
+            event.preventDefault();
 
-                event.preventDefault();
-                event.stopImmediatePropagation();
+            event.stopImmediatePropagation();
 
-                if (!event.repeat) {
+            cancelBack();
 
-                    activateSelection();
+            if (!event.repeat) {
 
-                }
+                activate();
 
-                break;
+            }
 
         }
 
@@ -720,45 +697,54 @@
     // ==========================================
 
     document.addEventListener(
-
         "keydown",
-
-        handleKeyDown,
-
+        onKey,
         true
-
     );
 
     if (document.body) {
 
-        fixTestRendering();
+        fixRendering();
 
     } else {
 
         document.addEventListener(
-
             "DOMContentLoaded",
-
-            fixTestRendering,
-
+            fixRendering,
             { once: true }
-
         );
 
     }
 
     window.addEventListener(
-
-        "pageshow",
-
+        "pagehide",
         function () {
 
-            returning = false;
+            cancelBack();
 
             clearSelection();
 
         }
+    );
 
+    window.addEventListener(
+        "pageshow",
+        function () {
+
+            returning = false;
+
+            lastMove = 0;
+
+            cancelBack();
+
+            clearSelection();
+
+        }
+    );
+
+    window.addEventListener(
+        "popstate",
+        clearSelection
     );
 
 }());

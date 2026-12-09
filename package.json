@@ -1,6 +1,6 @@
 {
   "name": "tizenlite-browser",
-  "version": "0.3.0-alpha.1",
+  "version": "0.3.0-alpha.2",
   "description": "Navegador ligero para Samsung TV mediante TizenBrew",
   "packageType": "mods",
   "appName": "TizenLite Browser",
