@@ -1,10 +1,10 @@
 {
   "name": "tizenlite-browser",
-  "version": "0.2.0",
+  "version": "0.3.0-alpha.1",
   "description": "Navegador ligero para Samsung TV mediante TizenBrew",
   "packageType": "mods",
   "appName": "TizenLite Browser",
   "websiteURL": "https://elsecu.github.io/TizenLiteBrowser/app/index.html",
-  "main": "scripts/injected.js",
+  "main": "scripts/injected.min.js",
   "keys": []
 }
