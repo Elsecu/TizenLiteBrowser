@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>TizenLite - Navigation V2</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+
+            background: #101318;
+            color: #ffffff;
+
+            font-family: Arial, sans-serif;
+            font-size: 22px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        section {
+            margin: 25px 0;
+            padding: 20px;
+
+            background: #191e25;
+
+            border-radius: 6px;
+        }
+
+        .grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(3, minmax(0, 1fr));
+
+            grid-gap: 15px;
+        }
+
+        button,
+        input,
+        a,
+        summary,
+        select,
+        [role],
+        .clickable {
+
+            display: block;
+
+            width: 100%;
+            min-height: 65px;
+
+            padding: 15px;
+
+            background: #252b34;
+            color: #ffffff;
+
+            border: 2px solid #424955;
+            border-radius: 5px;
+
+            font-family: inherit;
+            font-size: 22px;
+
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .clickable {
+            cursor: pointer;
+        }
+
+        #status {
+
+            position: sticky;
+            top: 0;
+
+            padding: 15px;
+
+            background: #182b27;
+            color: #86efac;
+
+            border: 2px solid #34d399;
+
+            z-index: 20;
+        }
+
+        .cover-test {
+
+            position: relative;
+
+            height: 140px;
+
+            padding: 15px;
+
+            background: #111827;
+        }
+
+        .cover {
+
+            position: absolute;
+
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            bottom: 5px;
+
+            display: flex;
+
+            align-items: center;
+            justify-content: center;
+
+            background: #78350f;
+
+            z-index: 5;
+        }
+
+        .partial {
+
+            position: absolute;
+
+            top: 5px;
+            left: 5px;
+
+            width: 35%;
+            height: 85px;
+
+            background: #78350f;
+
+            z-index: 5;
+        }
+
+        details {
+
+            margin-top: 15px;
+
+        }
+
+        details button {
+
+            margin-top: 15px;
+
+        }
+
+        #spa-page {
+
+            margin: 15px 0;
+            padding: 20px;
+
+            background: #24374d;
+        }
+
+        .space {
+
+            height: 300px;
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>TizenLite Navigation V2</h1>
+
+    <p>
+        Return: retroceder |
+        Doble Return: launcher
+    </p>
+
+    <div id="status">
+
+        Esperando una acción...
+
+    </div>
+
+    <section>
+
+        <h2>1. Elementos no convencionales</h2>
+
+        <div class="grid">
+
+            <div
+                class="clickable"
+                onclick="report('DIV onclick')">
+
+                DIV onclick
+
+            </div>
+
+            <div
+                class="clickable"
+                onclick="report('Tarjeta personalizada')">
+
+                Tarjeta personalizada
+
+            </div>
+
+            <button
+                onclick="report('Botón normal')">
+
+                Botón normal
+
+            </button>
+
+            <div
+                role="menuitem"
+                onclick="report('Menuitem')">
+
+                Menuitem
+
+            </div>
+
+            <div
+                role="tab"
+                onclick="report('Pestaña')">
+
+                Pestaña
+
+            </div>
+
+            <div
+                role="option"
+                onclick="report('Opción')">
+
+                Opción
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>2. Elementos cubiertos</h2>
+
+        <div class="grid">
+
+            <div class="cover-test">
+
+                <button
+                    onclick="report('ERROR: botón cubierto')">
+
+                    Botón cubierto
+
+                </button>
+
+                <div class="cover">
+
+                    Elemento bloqueado
+
+                </div>
+
+            </div>
+
+            <div class="cover-test">
+
+                <button
+                    onclick="report('Parcial correcto')">
+
+                    Parcialmente cubierto
+
+                </button>
+
+                <div class="partial"></div>
+
+            </div>
+
+            <div class="cover-test">
+
+                <button
+                    onclick="report('Visible correcto')">
+
+                    Botón visible
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>3. Menús desplegables</h2>
+
+        <details>
+
+            <summary>
+
+                Abrir menú
+
+            </summary>
+
+            <button
+                onclick="report('Opción del menú 1')">
+
+                Opción del menú 1
+
+            </button>
+
+            <button
+                onclick="report('Opción del menú 2')">
+
+                Opción del menú 2
+
+            </button>
+
+        </details>
+
+        <p>Selector HTML:</p>
+
+        <select
+            onchange="report('Seleccionado: ' + this.value)">
+
+            <option value="1">Opción 1</option>
+
+            <option value="2">Opción 2</option>
+
+            <option value="3">Opción 3</option>
+
+        </select>
+
+    </section>
+
+    <section>
+
+        <h2>4. Historial entre documentos</h2>
+
+        <div class="grid">
+
+            <a href="?page=1">
+
+                Página 1
+
+            </a>
+
+            <a href="?page=2">
+
+                Página 2
+
+            </a>
+
+            <a href="?page=3">
+
+                Página 3
+
+            </a>
+
+        </div>
+
+        <p id="document-page"></p>
+
+    </section>
+
+    <section>
+
+        <h2>5. Historial SPA</h2>
+
+        <div id="spa-page">
+
+            SPA: Inicio
+
+        </div>
+
+        <div class="grid">
+
+            <button onclick="openSPA('A')">
+
+                SPA A
+
+            </button>
+
+            <button onclick="openSPA('B')">
+
+                SPA B
+
+            </button>
+
+            <button onclick="openSPA('C')">
+
+                SPA C
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>6. Edición de texto</h2>
+
+        <div class="grid">
+
+            <input
+                type="text"
+                placeholder="Escribe aquí">
+
+            <input
+                type="search"
+                placeholder="Buscar">
+
+            <button
+                onclick="report('Edición terminada')">
+
+                Finalizar
+
+            </button>
+
+        </div>
+
+    </section>
+
+    <section>
+
+        <h2>7. Desplazamiento</h2>
+
+        <div class="space"></div>
+
+        <button
+            onclick="report('Último botón correcto')">
+
+            Último botón
+
+        </button>
+
+    </section>
+
+    <script>
+
+        "use strict";
+
+        function report(message) {
+
+            document.getElementById(
+                "status"
+            ).textContent = message;
+
+        }
+
+        function openSPA(name) {
+
+            history.pushState(
+
+                { spa: name },
+
+                "",
+
+                "#spa-" + name
+
+            );
+
+            renderSPA();
+
+        }
+
+        function renderSPA() {
+
+            var name = history.state &&
+                history.state.spa;
+
+            document.getElementById(
+                "spa-page"
+            ).textContent =
+                "SPA: " + (name || "Inicio");
+
+        }
+
+        window.addEventListener(
+            "popstate",
+            renderSPA
+        );
+
+        document.getElementById(
+            "document-page"
+        ).textContent =
+            "Documento actual: " +
+            (location.search || "Inicio");
+
+        renderSPA();
+
+    </script>
+
+</body>
+
+</html>
